@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>日常文档站 | 记录与分享</title>
+    <!-- 引入 Marked 解析库 & 代码高亮 Highlight.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+            line-height: 1.6;
+            padding: 0 1rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 头部导航 */
+        .site-header {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1.2rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 1rem;
+        }
+
+        .logo-area h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-area p {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 500;
+            color: #4b5563;
+            transition: color 0.2s;
+            font-size: 1rem;
+        }
+
+        .nav-links a:hover {
+            color: #3b82f6;
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            padding: 2rem 2rem 2.5rem;
+            background: #ffffff;
+        }
+
+        /* 筛选按钮组 */
+        .filter-bar {
+            display: flex;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #eef2f6;
+            padding-bottom: 1rem;
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #4b5563;
+            background-color: #f3f4f6;
+        }
+
+        .filter-btn.active {
+            background-color: #3b82f6;
+            color: white;
+            box-shadow: 0 2px 6px rgba(59,130,246,0.2);
+        }
+
+        .filter-btn:hover:not(.active) {
+            background-color: #e5e7eb;
+        }
+
+        /* 文章卡片列表 */
+        .posts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .post-card {
+            background: #ffffff;
+            border: 1px solid #edf2f7;
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+
+        .post-card:hover {
+            transform: translateY(-3px);
+            border-color: #cbd5e1;
+            box-shadow: 0 12px 20px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .post-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #111827;
+        }
+
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.75rem;
+            align-items: center;
+        }
+
+        .post-category {
+            background: #eef2ff;
+            color: #1e40af;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .post-desc {
+            color: #4b5563;
+            line-height: 1.5;
+        }
+
+        /* 文章详情 / 页面样式 */
+        .article-wrapper {
+            animation: fadeIn 0.2s ease;
+        }
+
+        .back-home {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: none;
+            border: none;
+            color: #3b82f6;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            padding: 0.3rem 0;
+            font-size: 0.9rem;
+        }
+
+        .back-home:hover {
+            text-decoration: underline;
+        }
+
+        .post-content {
+            font-size: 1rem;
+            word-wrap: break-word;
+        }
+
+        .post-content h1, .post-content h2, .post-content h3 {
+            margin-top: 1.8em;
+            margin-bottom: 0.6em;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+        }
+
+        .post-content h1 { font-size: 1.8rem; border-left: 4px solid #3b82f6; padding-left: 0.8rem; }
+        .post-content h2 { font-size: 1.5rem; padding-bottom: 0.3rem; border-bottom: 1px solid #e5e7eb; }
+        .post-content p { margin: 1em 0; }
+        .post-content code {
+            background: #f1f5f9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+        }
+        .post-content pre {
+            background: #1e293b;
+            padding: 1rem;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 1.2rem 0;
+        }
+        .post-content pre code {
+            background: transparent;
+            color: #e2e8f0;
+            padding: 0;
+        }
+        .post-content blockquote {
+            border-left: 4px solid #cbd5e1;
+            padding-left: 1rem;
+            color: #475569;
+            font-style: italic;
+            margin: 1rem 0;
+        }
+        .post-content img {
+            max-width: 100%;
+            border-radius: 12px;
+            margin: 1rem 0;
+        }
+        .post-content ul, .post-content ol {
+            padding-left: 1.5rem;
+            margin: 0.8rem 0;
+        }
+
+        /* footer */
+        .site-footer {
+            text-align: center;
+            padding: 1.5rem 2rem;
+            border-top: 1px solid #eef2f6;
+            font-size: 0.8rem;
+            color: #6b7280;
+            background: #fafcfc;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                border-radius: 20px;
+            }
+            .site-header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                padding: 1rem 1.2rem;
+            }
+            .main-content {
+                padding: 1.5rem;
+            }
+            .post-title {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="site-header">
+        <div class="logo-area">
+            <h1>📘 日常·文档库</h1>
+            <p>记录日常 | 沉淀文档 | 点滴成长</p>
+        </div>
+        <div class="nav-links">
+            <a href="#" id="nav-home">🏠 首页</a>
+            <a href="#" id="nav-about">📄 关于</a>
+        </div>
+    </header>
+
+    <main class="main-content" id="mainContent">
+        <!-- 动态内容渲染区域 -->
+        <div class="loading">加载中...</div>
+    </main>
+
+    <footer class="site-footer">
+        <p>✨ 由 Markdown 驱动 · 托管于 GitHub Pages · 自在书写</p>
+    </footer>
+</div>
+
+<script>
+    // ---------- 文章配置（手动维护，方便扩展）----------
+    // 格式: { filename: "xxx.md", title: "显示标题", date: "2025-03-01", description: "简短摘要", category: "日常" 或 "文档" }
+    // 注意: filename 对应 posts/ 目录下的 .md 文件名，请保持文件名一致
+    const POSTS = [
+        {
+            filename: "first-daily.md",
+            title: "🌱 搭建个人网站的初体验",
+            date: "2025-03-15",
+            description: "记录第一次使用 GitHub Pages 搭建个人站的过程和心得，以及Markdown工作流。",
+            category: "日常"
+        },
+        {
+            filename: "js-array-guide.md",
+            title: "📘 JavaScript 数组完整指南",
+            date: "2025-03-10",
+            description: "从基础到高阶: map, filter, reduce 以及常用技巧，适合日常查阅。",
+            category: "文档"
+        },
+        {
+            filename: "weekly-review-2403.md",
+            title: "✍️ 三月第二周复盘",
+            date: "2025-03-08",
+            description: "记录本周学习进度、阅读笔记与生活随想。",
+            category: "日常"
+        },
+        {
+            filename: "git-workflow.md",
+            title: "🛠️ Git 协作与常用命令备忘录",
+            date: "2025-03-01",
+            description: "团队开发中的分支策略、常见场景以及文档化记录。",
+            category: "文档"
+        }
+    ];
+
+    // 辅助函数: 根据 category 过滤 (日常/文档)
+    let currentFilter = "全部";   // "全部", "日常", "文档"
+    let currentView = "list";    // "list", "post", "about"
+
+    // DOM 元素
+    const mainContainer = document.getElementById("mainContent");
+
+    // 获取文章标题辅助 (用于页面title)
+    function getPostTitleByFilename(filename) {
+        const post = POSTS.find(p => p.filename === filename);
+        return post ? post.title : "文章";
+    }
+
+    // 渲染Markdown内容 (通用)
+    async function renderMarkdownFromFile(filePath, titleForPage = "文章") {
+        mainContainer.innerHTML = `<div class="loading">📖 加载内容中...</div>`;
+        try {
+            const response = await fetch(filePath);
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const markdownText = await response.text();
+            // 使用marked解析
+            const htmlContent = marked.parse(markdownText);
+            mainContainer.innerHTML = `
+                <div class="article-wrapper">
+                    <button class="back-home" id="backToListBtn">← 返回文章列表</button>
+                    <div class="post-content">${htmlContent}</div>
+                </div>
+            `;
+            // 代码高亮
+            document.querySelectorAll('.post-content pre code').forEach((block) => {
+                hljs.highlightElement(block);
+            });
+            // 绑定返回按钮事件
+            const backBtn = document.getElementById("backToListBtn");
+            if (backBtn) {
+                backBtn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    window.location.hash = "#home";
+                });
+            }
+            document.title = `${titleForPage} | 日常文档站`;
+        } catch (error) {
+            console.error(error);
+            mainContainer.innerHTML = `
+                <div class="article-wrapper">
+                    <button class="back-home" id="backToListBtn">← 返回列表</button>
+                    <div style="background:#fee2e2; padding:1.5rem; border-radius:16px; margin-top:1rem;">
+                        <p>⚠️ 加载失败: ${filePath} 不存在或网络错误。</p>
+                        <p>💡 请确认文件已放置在正确目录，并检查文件名大小写。</p>
+                    </div>
+                </div>
+            `;
+            const backBtn = document.getElementById("backToListBtn");
+            if (backBtn) backBtn.addEventListener("click", () => (window.location.hash = "#home"));
+        }
+    }
+
+    // 渲染文章列表（支持分类筛选）
+    function renderPostList() {
+        let filteredPosts = POSTS;
+        if (currentFilter !== "全部") {
+            filteredPosts = POSTS.filter(post => post.category === currentFilter);
+        }
+        // 按日期倒序排列（最新在上）
+        const sorted = [...filteredPosts].sort((a,b) => new Date(b.date) - new Date(a.date));
+        
+        if (sorted.length === 0) {
+            mainContainer.innerHTML = `
+                <div class="filter-bar" id="filterBar"></div>
+                <div style="text-align:center; padding:3rem; color:#6c757d;">✨ 暂无此类文章，去写点东西吧～</div>
+            `;
+            buildFilterButtons();
+            return;
+        }
+
+        let cardsHtml = `<div class="filter-bar" id="filterBar"></div><div class="posts-list">`;
+        sorted.forEach(post => {
+            cardsHtml += `
+                <div class="post-card" data-filename="${post.filename}">
+                    <div class="post-title">${escapeHtml(post.title)}</div>
+                    <div class="post-meta">
+                        <span>📅 ${post.date}</span>
+                        <span class="post-category">${post.category === "日常" ? "☀️ 日常" : "📚 文档"}</span>
+                    </div>
+                    <div class="post-desc">${escapeHtml(post.description)}</div>
+                </div>
+            `;
+        });
+        cardsHtml += `</div>`;
+        mainContainer.innerHTML = cardsHtml;
+
+        // 绑定卡片点击事件
+        document.querySelectorAll('.post-card').forEach(card => {
+            const filename = card.getAttribute('data-filename');
+            card.addEventListener('click', () => {
+                window.location.hash = `post/${filename}`;
+            });
+        });
+
+        buildFilterButtons();
+    }
+
+    // 构建筛选按钮并高亮当前
+    function buildFilterButtons() {
+        const filterBar = document.getElementById("filterBar");
+        if (!filterBar) return;
+        const filters = ["全部", "日常", "文档"];
+        filterBar.innerHTML = filters.map(cat => 
+            `<button class="filter-btn ${currentFilter === cat ? 'active' : ''}" data-filter="${cat}">${cat}</button>`
+        ).join('');
+        // 绑定筛选事件
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const filterValue = btn.getAttribute('data-filter');
+                currentFilter = filterValue;
+                renderPostList();     // 重新渲染列表
+                // 更新 hash 但不触发路由重入 (保留 home 状态)
+                if (window.location.hash !== "#home" && window.location.hash !== "") {
+                    window.location.hash = "#home";
+                } else {
+                    // 如果已经是home或空，避免循环
+                }
+            });
+        });
+    }
+
+    // 简单防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // 加载关于页面 (about.md)
+    async function loadAboutPage() {
+        mainContainer.innerHTML = `<div class="loading">📄 加载关于页面...</div>`;
+        try {
+            const response = await fetch("pages/about.md");
+            if (!response.ok) throw new Error("about.md 不存在");
+            const markdown = await response.text();
+            const html = marked.parse(markdown);
+            mainContainer.innerHTML = `
+                <div class="article-wrapper">
+                    <button class="back-home" id="backFromAboutBtn">← 返回首页</button>
+                    <div class="post-content">${html}</div>
+                </div>
+            `;
+            document.title = "关于 | 日常文档站";
+            const backBtn = document.getElementById("backFromAboutBtn");
+            if (backBtn) backBtn.addEventListener("click", () => {
+                window.location.hash = "#home";
+            });
+            // 高亮代码块（如果关于里有代码）
+            document.querySelectorAll('.post-content pre code').forEach(block => hljs.highlightElement(block));
+        } catch (err) {
+            console.warn(err);
+            mainContainer.innerHTML = `
+                <div class="article-wrapper">
+                    <button class="back-home" id="backFromAboutErrBtn">← 返回首页</button>
+                    <div style="background:#fff0db; padding:1.5rem; border-radius:16px;">
+                        <p>⚠️ 关于页面暂时缺失，你可以创建 <code>pages/about.md</code> 来介绍自己。</p>
+                        <p>✨ 示例内容：个人简介、技能树、联系方式等。</p>
+                    </div>
+                </div>
+            `;
+            const backBtn = document.getElementById("backFromAboutErrBtn");
+            if (backBtn) backBtn.addEventListener("click", () => (window.location.hash = "#home"));
+        }
+    }
+
+    // 路由核心: 解析 hash
+    function router() {
+        let hash = window.location.hash.slice(1); // 去掉 '#'
+        if (!hash || hash === "home") {
+            // 显示文章列表
+            currentView = "list";
+            renderPostList();
+            document.title = "首页 · 日常与文档 | 个人站点";
+            return;
+        }
+        
+        if (hash === "about") {
+            currentView = "about";
+            loadAboutPage();
+            return;
+        }
+        
+        // 匹配 post/xxxx.md 格式
+        if (hash.startsWith("post/")) {
+            let filename = hash.substring(5); // 获取文件名部分
+            // 防止路径穿越，只允许正常md文件名
+            if (!filename.match(/^[\w\-\.]+\.md$/)) {
+                mainContainer.innerHTML = `<div class="loading">❌ 无效的文章地址</div>`;
+                return;
+            }
+            const filePath = `posts/${filename}`;
+            const postTitle = getPostTitleByFilename(filename);
+            currentView = "post";
+            renderMarkdownFromFile(filePath, postTitle);
+            return;
+        }
+        
+        // 不匹配任何规则，默认回到首页
+        window.location.hash = "#home";
+    }
+
+    // 监听hash变化 和 初次加载
+    window.addEventListener("hashchange", router);
+    
+    // 导航栏事件 (手动改变hash, 触发router)
+    document.getElementById("nav-home")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.location.hash = "#home";
+    });
+    document.getElementById("nav-about")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.location.hash = "#about";
+    });
+    
+    // 初始化，若当前没有hash则设置默认home
+    if (!window.location.hash || window.location.hash === "#") {
+        window.location.hash = "#home";
+    } else {
+        router();
+    }
+
+    // 附加: 预置全局样式优化、高亮自动适配
+    // 当内容加载完毕后，可能会有动态元素再高亮，已在 renderMarkdownFromFile 中处理
+</script>
+</body>
+</html>
